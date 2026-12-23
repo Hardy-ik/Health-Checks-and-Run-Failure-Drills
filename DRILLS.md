@@ -3,6 +3,7 @@
 > Status: expected results are written below. The drills are not yet run.
 > Fill the "Actual", "Recovery time" and "Explanation" columns after you run each drill on the VM.
 > Take Consul UI screenshots during drill 1 and drill 2.
+> To run drills 1-3 automatically, use `./scripts/run-drills.sh`. Raw output goes to `results/`.
 
 ## Before each drill
 
