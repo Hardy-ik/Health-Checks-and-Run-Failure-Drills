@@ -16,7 +16,7 @@ have() { command -v "$1" >/dev/null 2>&1; }
 
 check_status() {
   curl -s "$CONSUL/v1/health/checks/$1" \
-    | grep -o '"Status":"[a-z]*"' | head -n1 | cut -d'"' -f4
+    | grep -oE '"Status":[[:space:]]*"[a-z]+"' | head -n1 | cut -d'"' -f4
 }
 
 container() {

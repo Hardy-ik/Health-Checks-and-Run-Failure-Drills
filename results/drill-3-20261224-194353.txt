@@ -1,0 +1,79 @@
+=== Drill 3: Redis down ===
+Stopping Redis container: 987373993d75
+Waiting 30s...
+--- Consul critical checks ---
+[
+    {
+        "Node": "LAPTOP-EMCVDVR6",
+        "CheckID": "_nomad-check-7312d9b66467a539c2b97fcd8a7ccbf31083fe6ed8c5eccbb5f4c3b9f6dadc53",
+        "Name": "shlink-app",
+        "Status": "critical",
+        "Notes": "",
+        "Output": "Get \"http://127.0.0.1:8080/rest/health\": read tcp 127.0.0.1:47298-\u003e127.0.0.1:8080: read: connection reset by peer",
+        "ServiceID": "_nomad-task-3ce0b062-4f9c-6136-a1b3-0dd679162a58-group-app-shlink-app-http",
+        "ServiceName": "shlink-app",
+        "ServiceTags": [],
+        "Type": "http",
+        "Interval": "10s",
+        "Timeout": "3s",
+        "ExposedPort": 0,
+        "Definition": {},
+        "CreateIndex": 202,
+        "ModifyIndex": 224
+    }
+]
+--- Check statuses ---
+shlink-db: passing
+shlink-redis: passing
+shlink-app: critical
+shlink-web: passing
+--- Docker containers ---
+NAMES                                               STATUS
+shlink-redis-8173bfa2-cd49-bed2-f920-40635593e0f9   Up 13 seconds
+shlink-db-145ad333-f2fb-8b08-5605-7b327325ce6a      Up About a minute
+shlink-web-1c18eda7-a106-0582-4d5f-abfeef9932f9     Up 15 minutes
+--- Nomad job status ---
+nomad CLI not found
+--- App health ---
+
+HTTP 000
+--- Create short URL 'drill3' ---
+
+HTTP 000
+--- Redirect check ---
+000 
+Redis recovery time: 1s
+--- Consul critical checks ---
+[
+    {
+        "Node": "LAPTOP-EMCVDVR6",
+        "CheckID": "_nomad-check-7312d9b66467a539c2b97fcd8a7ccbf31083fe6ed8c5eccbb5f4c3b9f6dadc53",
+        "Name": "shlink-app",
+        "Status": "critical",
+        "Notes": "",
+        "Output": "Get \"http://127.0.0.1:8080/rest/health\": read tcp 127.0.0.1:47298-\u003e127.0.0.1:8080: read: connection reset by peer",
+        "ServiceID": "_nomad-task-3ce0b062-4f9c-6136-a1b3-0dd679162a58-group-app-shlink-app-http",
+        "ServiceName": "shlink-app",
+        "ServiceTags": [],
+        "Type": "http",
+        "Interval": "10s",
+        "Timeout": "3s",
+        "ExposedPort": 0,
+        "Definition": {},
+        "CreateIndex": 202,
+        "ModifyIndex": 224
+    }
+]
+--- Check statuses ---
+shlink-db: passing
+shlink-redis: passing
+shlink-app: critical
+shlink-web: passing
+--- Docker containers ---
+NAMES                                               STATUS
+shlink-app-3ce0b062-4f9c-6136-a1b3-0dd679162a58     Up 3 seconds
+shlink-redis-8173bfa2-cd49-bed2-f920-40635593e0f9   Up 20 seconds
+shlink-db-145ad333-f2fb-8b08-5605-7b327325ce6a      Up About a minute
+shlink-web-1c18eda7-a106-0582-4d5f-abfeef9932f9     Up 15 minutes
+--- Nomad job status ---
+nomad CLI not found

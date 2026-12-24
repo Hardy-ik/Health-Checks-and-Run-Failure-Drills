@@ -21,7 +21,7 @@ else
 fi
 
 app_status=$(curl -s "$CONSUL/v1/health/checks/shlink-app" \
-  | grep -o '"Status":"[a-z]*"' | head -n1 | cut -d'"' -f4)
+  | grep -oE '"Status":[[:space:]]*"[a-z]+"' | head -n1 | cut -d'"' -f4)
 if [ "$app_status" = "passing" ]; then
   pass "shlink-app check is passing"
 else
@@ -44,7 +44,7 @@ create=$(curl -s -w '\n%{http_code}' -X POST "$H/rest/v3/short-urls" \
 body=$(echo "$create" | sed '$d')
 code=$(echo "$create" | tail -n1)
 echo "HTTP $code: $body"
-if [ "$code" = "200" ] || echo "$body" | grep -q 'already exists'; then
+if [ "$code" = "200" ] || echo "$body" | grep -qiE 'already exists|already in use|non-unique-slug'; then
   pass "short URL '$SLUG' exists"
 else
   fail "could not create short URL '$SLUG'"

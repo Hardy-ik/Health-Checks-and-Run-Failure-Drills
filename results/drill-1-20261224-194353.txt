@@ -1,0 +1,61 @@
+=== Drill 1: paused containers ===
+Pausing containers: df99646f6404
+6dc48cc38556
+987373993d75
+cef0e0f81dbb
+Time to critical: 11s
+Waiting 30s total, as in DRILLS.md...
+--- Consul critical checks ---
+[
+    {
+        "Node": "LAPTOP-EMCVDVR6",
+        "CheckID": "_nomad-check-404ff1fb50f6ec480765c542e213bc3a2cebb2f2b1f654e5df37bd0f9f2976ad",
+        "Name": "shlink-web",
+        "Status": "critical",
+        "Notes": "",
+        "Output": "Get \"http://127.0.0.1:8000/\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+        "ServiceID": "_nomad-task-1c18eda7-a106-0582-4d5f-abfeef9932f9-group-web-shlink-web-http",
+        "ServiceName": "shlink-web",
+        "ServiceTags": [],
+        "Type": "http",
+        "Interval": "10s",
+        "Timeout": "2s",
+        "ExposedPort": 0,
+        "Definition": {},
+        "CreateIndex": 140,
+        "ModifyIndex": 210
+    },
+    {
+        "Node": "LAPTOP-EMCVDVR6",
+        "CheckID": "_nomad-check-7312d9b66467a539c2b97fcd8a7ccbf31083fe6ed8c5eccbb5f4c3b9f6dadc53",
+        "Name": "shlink-app",
+        "Status": "critical",
+        "Notes": "",
+        "Output": "Get \"http://127.0.0.1:8080/rest/health\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+        "ServiceID": "_nomad-task-3ce0b062-4f9c-6136-a1b3-0dd679162a58-group-app-shlink-app-http",
+        "ServiceName": "shlink-app",
+        "ServiceTags": [],
+        "Type": "http",
+        "Interval": "10s",
+        "Timeout": "3s",
+        "ExposedPort": 0,
+        "Definition": {},
+        "CreateIndex": 202,
+        "ModifyIndex": 209
+    }
+]
+--- Check statuses ---
+shlink-db: passing
+shlink-redis: passing
+shlink-app: critical
+shlink-web: critical
+--- Docker containers ---
+NAMES                                               STATUS
+shlink-app-3ce0b062-4f9c-6136-a1b3-0dd679162a58     Up About a minute (Paused)
+shlink-db-145ad333-f2fb-8b08-5605-7b327325ce6a      Up 4 minutes (Paused)
+shlink-redis-8173bfa2-cd49-bed2-f920-40635593e0f9   Up 4 minutes (Paused)
+shlink-web-1c18eda7-a106-0582-4d5f-abfeef9932f9     Up 13 minutes (Paused)
+--- Nomad job status ---
+nomad CLI not found
+--- Unpausing containers ---
+Recovery time after unpause: 0s

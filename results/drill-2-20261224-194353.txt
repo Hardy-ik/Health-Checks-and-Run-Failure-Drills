@@ -1,0 +1,76 @@
+=== Drill 2: database down ===
+Stopping DB container: 6dc48cc38556
+Time for shlink-db to become critical: 5s
+Time for shlink-app to become critical: 3s
+--- App health during outage ---
+{"status":"fail","version":"5.1.6","links":{"about":"https://shlink.io","project":"https://github.com/shlinkio/shlink"}}
+HTTP 503
+--- Consul critical checks ---
+[
+    {
+        "Node": "LAPTOP-EMCVDVR6",
+        "CheckID": "_nomad-check-00dcc16e643c633ea69bd2381201ebc05e68b36793cc60f273ce1c929b185211",
+        "Name": "shlink-db",
+        "Status": "critical",
+        "Notes": "",
+        "Output": "dial tcp 127.0.0.1:25523: i/o timeout",
+        "ServiceID": "_nomad-task-145ad333-f2fb-8b08-5605-7b327325ce6a-group-db-shlink-db-db",
+        "ServiceName": "shlink-db",
+        "ServiceTags": [],
+        "Type": "tcp",
+        "Interval": "10s",
+        "Timeout": "2s",
+        "ExposedPort": 0,
+        "Definition": {},
+        "CreateIndex": 186,
+        "ModifyIndex": 215
+    },
+    {
+        "Node": "LAPTOP-EMCVDVR6",
+        "CheckID": "_nomad-check-7312d9b66467a539c2b97fcd8a7ccbf31083fe6ed8c5eccbb5f4c3b9f6dadc53",
+        "Name": "shlink-app",
+        "Status": "critical",
+        "Notes": "",
+        "Output": "HTTP GET http://127.0.0.1:8080/rest/health: 503 Service Unavailable Output: {\"status\":\"fail\",\"version\":\"5.1.6\",\"links\":{\"about\":\"https://shlink.io\",\"project\":\"https://github.com/shlinkio/shlink\"}}",
+        "ServiceID": "_nomad-task-3ce0b062-4f9c-6136-a1b3-0dd679162a58-group-app-shlink-app-http",
+        "ServiceName": "shlink-app",
+        "ServiceTags": [],
+        "Type": "http",
+        "Interval": "10s",
+        "Timeout": "3s",
+        "ExposedPort": 0,
+        "Definition": {},
+        "CreateIndex": 202,
+        "ModifyIndex": 216
+    }
+]
+--- Check statuses ---
+shlink-db: critical
+shlink-redis: passing
+shlink-app: critical
+shlink-web: passing
+--- Docker containers ---
+NAMES                                               STATUS
+shlink-app-3ce0b062-4f9c-6136-a1b3-0dd679162a58     Up 2 minutes
+shlink-redis-8173bfa2-cd49-bed2-f920-40635593e0f9   Up 4 minutes
+shlink-web-1c18eda7-a106-0582-4d5f-abfeef9932f9     Up 14 minutes
+--- Nomad job status ---
+nomad CLI not found
+--- Waiting for Nomad to restart the DB and checks to pass ---
+DB recovery time: 16s
+App recovery time after DB was passing: 21s
+--- Consul critical checks ---
+[]
+--- Check statuses ---
+shlink-db: passing
+shlink-redis: passing
+shlink-app: passing
+shlink-web: passing
+--- Docker containers ---
+NAMES                                               STATUS
+shlink-app-3ce0b062-4f9c-6136-a1b3-0dd679162a58     Up 9 seconds
+shlink-db-145ad333-f2fb-8b08-5605-7b327325ce6a      Up 31 seconds
+shlink-redis-8173bfa2-cd49-bed2-f920-40635593e0f9   Up 5 minutes
+shlink-web-1c18eda7-a106-0582-4d5f-abfeef9932f9     Up 14 minutes
+--- Nomad job status ---
+nomad CLI not found

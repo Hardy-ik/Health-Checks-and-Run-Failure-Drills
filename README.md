@@ -9,6 +9,7 @@ a service is paused, stopped or loses its dependency.
 | File | Purpose |
 | --- | --- |
 | `shlink.nomad.hcl` | Nomad job with 4 groups: db, redis, app, web. |
+| `nomad-client.hcl` | Nomad client config that enables Docker volume mounts. |
 | `ARCHITECTURE.md` | Final deployment design, ports, checks and why. |
 | `DRILLS.md` | Failure drill plan, commands and result table. |
 | `scripts/smoke-test.sh` | S5 smoke test: health, link, redirect, visits. |
@@ -26,8 +27,17 @@ a service is paused, stopped or loses its dependency.
 ## Prerequisites on the VM
 
 - Docker
-- Nomad in dev mode: `sudo nomad agent -dev -bind=0.0.0.0`
+- Nomad in dev mode: `sudo nomad agent -dev -bind=0.0.0.0 -config=/path/to/repo/nomad-client.hcl`
 - Consul in dev mode: `consul agent -dev -client=0.0.0.0`
+
+The `-config` file enables Docker volume mounts. Without it, the `db` group
+fails with `volumes are not enabled; cannot mount volume: "shlink-db-data"`.
+
+The DB and Redis dynamic host ports map to container ports 5432 and 6379
+(`to = 5432`, `to = 6379`). The app containers reach these published ports
+through `host.docker.internal`, which Docker Desktop provides. On plain Linux
+Docker Engine, add `extra_hosts = ["host.docker.internal:host-gateway"]` to
+the app task config.
 
 Check that both control planes answer:
 
@@ -84,7 +94,7 @@ curl -s $H/rest/health
 curl -s -X POST $H/rest/v3/short-urls \
   -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"longUrl":"https://example.com","customSlug":"smoke"}'
-# "slug already exists" after the first deploy is OK: S5 passes
+# HTTP 400 "already in use" after the first deploy is OK: S5 passes
 
 curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" $H/smoke
 # expect: 302 https://example.com
@@ -122,26 +132,33 @@ drill 1 and drill 2.
 
 ## Submission checklist
 
-- [ ] `nomad job validate shlink.nomad.hcl` passes.
-- [ ] `nomad job status shlink` shows all 4 groups running.
-- [ ] `curl -s localhost:8500/v1/health/state/critical` returns `[]`.
-- [ ] `shlink-app` and `shlink-web` open in the browser.
-- [ ] `./scripts/smoke-test.sh` prints `ALL PASSED` before any drill.
-- [ ] Drill 1 result recorded in `DRILLS.md`, Consul UI screenshot taken.
-- [ ] Drill 2 result recorded in `DRILLS.md`, Consul UI screenshot taken.
-- [ ] Drill 3 result recorded in `DRILLS.md`.
-- [ ] `./scripts/smoke-test.sh` passes again after all drills.
-- [ ] Redeploy the job and confirm `smoke` and its visits still exist.
+- [x] `nomad job validate shlink.nomad.hcl` passes.
+- [x] `nomad job status shlink` shows all 4 groups running.
+- [x] `curl -s localhost:8500/v1/health/state/critical` returns `[]`.
+- [x] `shlink-app` and `shlink-web` open in the browser.
+- [x] `./scripts/smoke-test.sh` prints `ALL PASSED` before any drill.
+- [x] Drill 1 result recorded in `DRILLS.md`, Consul UI screenshot taken.
+- [x] Drill 2 result recorded in `DRILLS.md`, Consul UI screenshot taken.
+- [x] Drill 3 result recorded in `DRILLS.md`.
+- [x] `./scripts/smoke-test.sh` passes again after all drills.
+- [x] Redeploy the job and confirm `smoke` and its visits still exist.
+
+Drill screenshots are in `screenshots/` and raw output is in `results/`.
 
 ## Troubleshooting
 
 | Problem | Check | Fix |
 | --- | --- | --- |
+| Allocations fail with `missing drivers` | `nomad node status <node-id>` shows `docker` as not detected | Make `docker ps` work without `sudo` in the same WSL distro as Nomad, then restart the Nomad agent. |
+| `db` allocation fails with `volumes are not enabled; cannot mount volume` | Nomad client plugin config | Start Nomad with `-config=nomad-client.hcl`, then redeploy the job. |
 | `nomad job validate` fails with `Auto Promote requires a Canary count greater than zero` | `update` block in `shlink.nomad.hcl` | Remove `auto_promote` when `canary = 0`. |
 | `shlink-app` check stays critical | `docker logs <container>`, `curl localhost:8080/rest/health` | Check DB host, port, user and password in the rendered `shlink.env` template. |
+| `shlink-app` exits with code 137 or 1 | `nomad alloc status <app-alloc-id>`, `docker stats` | 256 MB is too small for Shlink. Keep app memory at 768 MB or more. |
+| API key is rejected and DB has no tables | `docker exec <db> psql -U shlink -d shlink -c '\dt'`; `docker inspect <app>` | The env file was not loaded. Override the image `entrypoint` so `/local/shlink.env` is sourced before `docker-entrypoint.sh`. |
+| App port is bound to `10.255.255.254:8080` after a redeploy | `docker ps` shows old app container still stopping | Stop the job, wait until all `shlink-*` containers are gone, then run the job again. |
 | `shlink-db` has a new dynamic port after restart | `curl -s localhost:8500/v1/catalog/service/shlink-db` | Normal. The Nomad template renders the new port and restarts the app. |
 | Links point to the wrong domain | `SHLINK_DEFAULT_DOMAIN` env in `shlink.nomad.hcl` | Set it to the host and port you open in the browser, then redeploy. |
-| `smoke` link already exists | POST `/rest/v3/short-urls` response | This is expected after the first deploy. S5 still passes. |
+| `smoke` link already exists | POST `/rest/v3/short-urls` returns 400 `non-unique-slug` (`already in use`) | This is expected after the first deploy. S5 still passes. |
 
 ## Data and persistence
 
