@@ -105,7 +105,7 @@ job "shlink" {
       healthy_deadline  = "3m"
       progress_deadline = "5m"
       auto_revert       = true
-      auto_promote      = true
+      # Single node with a static port: no canary, so auto_promote stays off.
       canary            = 0
       max_parallel      = 1
     }
